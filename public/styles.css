@@ -1,0 +1,26 @@
+:root { --green:#d7f7db; --accent:#1466ff; }
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;background:#f3f5f9;color:#111}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:3;border-bottom:1px solid #ddd}
+.logo{font-weight:700;cursor:pointer}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1200px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+.summary{position:sticky;top:72px;height:fit-content}
+.type-row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0}
+.quick-btns,.logistics-switch{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.quick-btns button,.logistics-switch button,button{padding:8px 12px;border-radius:8px;border:1px solid #c8ced8;background:#fff;cursor:pointer}
+button.active,.benefit{background:var(--accent);color:#fff;border-color:var(--accent)}
+.eco-box{background:var(--green);padding:10px;border-radius:8px;margin:12px 0}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+input,select,textarea{width:100%;padding:8px;border:1px solid #ccd2db;border-radius:8px;margin:6px 0}
+.hidden{display:none !important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:10}
+.modal-content{background:#fff;max-width:680px;width:92%;padding:16px;border-radius:12px;max-height:88vh;overflow:auto}
+.linkish{background:none;border:none;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0}
+.glow{background:linear-gradient(90deg,#e5ecff,#fff8e5,#e5ecff);background-size:200% 200%;animation:flow 4s linear infinite;padding:8px;border-radius:8px}
+@keyframes flow{from{background-position:0%}to{background-position:200%}}
+.box-card{border:1px solid #d8dbe3;border-radius:8px;padding:10px;margin:8px 0;background:#fff}
+.box-card.inactive{opacity:.45}
+@media (max-width:900px){main{grid-template-columns:1fr}.summary{position:fixed;left:8px;right:8px;bottom:8px;top:auto;z-index:4}}
