@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Облако-BOX</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="logo" id="logoBtn">Облако-BOX</div>
+      <div class="header-actions">
+        <button id="restoreBtn">Восстановить доступ к ссылке</button>
+        <button id="searchBtn">Поиск короба по S/N</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="calculator card">
+        <h1>Калькулятор хранения</h1>
+        <label>Срок хранения: <span id="monthsValue">11</span> мес.</label>
+        <input type="range" id="months" min="1" max="12" step="1" value="11" />
+        <div class="quick-btns">
+          <button data-m="1">1 мес</button>
+          <button data-m="6">6 мес</button>
+          <button class="benefit" data-m="11">11 мес (−20%)</button>
+        </div>
+
+        <h3>Типы коробок</h3>
+        <div class="type-row">
+          <label>Картонный (60×40×40), 69 ₽/мес</label>
+          <input id="cardQty" type="number" min="0" value="0" />
+        </div>
+        <small>5-и слойный, достаточной толщины для обычного хранения.</small>
+
+        <div class="type-row">
+          <label>Пластиковый (60×40×40), 225 ₽/мес</label>
+          <input id="plasticQty" type="number" min="0" value="0" />
+        </div>
+        <small>Герметичный короб для высокой защиты.</small>
+
+        <fieldset>
+          <legend>Свой короб (до 150 см)</legend>
+          <div class="grid4">
+            <input id="customL" type="number" max="150" min="1" placeholder="Длина" />
+            <input id="customW" type="number" max="150" min="1" placeholder="Ширина" />
+            <input id="customH" type="number" max="150" min="1" placeholder="Высота" />
+            <input id="customQty" type="number" min="0" placeholder="Количество" />
+          </div>
+        </fieldset>
+
+        <div class="eco-box">
+          <div class="type-row">
+            <label>ЭКО-BOX переработка, 265 ₽/короб</label>
+            <input id="ecoQty" type="number" min="0" value="0" />
+          </div>
+          <small>Услуга утилизации, не возвращается и не зависит от срока хранения.</small>
+        </div>
+
+        <h3>Доп. услуги</h3>
+        <label><input type="checkbox" id="invSvc" /> Опись вещей (150 ₽/короб)</label>
+        <label><input type="checkbox" id="sealSvc" /> Опломбировать (50 ₽/короб)</label>
+        <label><input type="checkbox" id="insSvc" /> Страхование (150 ₽/короб)</label>
+
+        <h3>Бордер</h3>
+        <select id="borderMode">
+          <option value="company">Коробки компании 100 ₽/короб</option>
+          <option value="own">У меня свои коробки 60х40х40</option>
+        </select>
+        <p id="borderDescription" class="glow">Это коробки компании, после срока хранения коробки остаются у вас.</p>
+
+        <h3>Логистика</h3>
+        <div class="logistics-switch">
+          <button id="pickupBtn" class="active">Самостоятельно привезу</button>
+          <button id="deliveryBtn">Заказать вывоз +990 ₽</button>
+        </div>
+
+        <div id="pickupBlock">
+          <input id="phone" placeholder="+7 (___) ___-__-__" />
+          <button id="mapsBtn" type="button">Открыть Яндекс Карты</button>
+          <select id="warehouseSelect"></select>
+          <small>Ежедневно с 09:00 до 21:00</small>
+        </div>
+
+        <div id="deliveryBlock" class="hidden">
+          <input id="deliveryPhone" placeholder="+7 (___) ___-__-__" />
+          <input id="street" placeholder="Улица" />
+          <input id="house" placeholder="Дом" />
+          <input id="porch" placeholder="Подъезд" />
+          <input id="flat" placeholder="Квартира" />
+          <input id="intercom" placeholder="Домофон" />
+          <select id="floor"></select>
+          <label><input id="selfDown" type="checkbox" /> Спущу самостоятельно к машине</label>
+          <input id="date" type="date" />
+          <select id="timeSlot"></select>
+          <textarea id="driverComment" placeholder="Комментарий для водителя"></textarea>
+        </div>
+      </section>
+
+      <aside class="summary card" id="summary">
+        <h2>Итог</h2>
+        <div id="summaryLines"></div>
+        <hr />
+        <strong id="totalPrice">0 ₽</strong>
+        <button id="orderBtn">Заказать хранение</button>
+        <button id="offerBtn" class="linkish">Оферта</button>
+      </aside>
+
+      <section class="benefits card">
+        <h2>Почему Облако-BOX</h2>
+        <ul>
+          <li>69 ₽ / короб</li>
+          <li>Скидка 20% от 11 месяцев</li>
+          <li>Хранение по стоимости поездки на метро</li>
+          <li>Безопасно и удобно 24/7</li>
+        </ul>
+      </section>
+    </main>
+
+    <div id="modal" class="modal hidden"><div class="modal-content" id="modalContent"></div></div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

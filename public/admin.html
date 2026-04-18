@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ-панель — Облако-BOX</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header>
+  <div class="logo">Админ-панель Облако-BOX</div>
+  <a href="/" class="linkish">Выйти</a>
+</header>
+<main class="card">
+  <h1>Склад (остатки)</h1>
+  <input id="adminSearch" placeholder="Поиск: телефон / S/N" />
+  <div id="adminBoxes"></div>
+
+  <h2>Чек-листы</h2>
+  <div id="adminChecks"></div>
+
+  <h2>Клиенты</h2>
+  <div id="adminClients"></div>
+
+  <h2>Утилизация / запросы</h2>
+  <div id="adminRequests"></div>
+
+  <h2>Добавить склад</h2>
+  <div class="grid3">
+    <input id="whName" placeholder="Название" />
+    <input id="whAddr" placeholder="Адрес" />
+    <input id="whHours" placeholder="Режим работы" value="Ежедневно 09:00-21:00" />
+  </div>
+  <button id="addWhBtn">Добавить склад</button>
+  <a href="/api/export.xml" target="_blank" class="linkish">Экспорт XML</a>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

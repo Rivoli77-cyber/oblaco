@@ -1,0 +1,15 @@
+{
+  "name": "oblaco-box",
+  "version": "1.0.0",
+  "description": "Облако-BOX storage service prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --check server.js && node --check public/app.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "express": "^4.21.2",
+    "uuid": "^11.1.0"
+  }
+}
