@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uborka2XL — SPA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f5fbfa;
+      --card: #fff;
+      --text: #0f2f2e;
+      --muted: #5f7d7b;
+      --accent: #0fb69b;
+      --accent-2: #18c6b1;
+      --danger: #d84f4f;
+      --warning: #f29e4c;
+      --shadow: 0 8px 24px rgba(15, 47, 46, .08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: Inter, system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    .container { width: min(1200px, 96vw); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(6px);
+      background: rgba(245,251,250,.86); border-bottom: 1px solid #d9eeec;
+    }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; }
+    .logo { font-size: 22px; font-weight: 800; color: #0b5d56; cursor: pointer; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 14px; cursor: pointer; font-weight: 600;
+      background: #e6f7f4; color: #0d625a; transition: .2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn.primary { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; }
+    .btn.danger { background: #fdeaea; color: #9e2e2e; }
+    .btn.ghost { background: #fff; border: 1px solid #cce8e5; }
+
+    .landing-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; margin-top: 18px; align-items: start; }
+    .mot-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+    .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+    .mot h4 { margin: 4px 0; font-size: 16px; }
+    .mot p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .my-orders { position: sticky; top: 80px; }
+    .muted { color: var(--muted); font-size: 13px; }
+
+    .calc-wrap { display: grid; grid-template-columns: 1.4fr .9fr; gap: 16px; margin-top: 16px; align-items: start; }
+    .step { margin-bottom: 10px; border: 1px solid #d8ece9; border-radius: 12px; overflow: hidden; }
+    .step h3 { margin: 0; padding: 12px; background: #edf9f7; font-size: 15px; display: flex; justify-content: space-between; }
+    .step-body { padding: 12px; display: none; }
+    .step.active .step-body { display: block; }
+
+    .grid-2, .grid-3 { display: grid; gap: 10px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .choice-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      border: 1px solid #cde8e3; background: #fff; border-radius: 999px; padding: 8px 12px; cursor: pointer; font-size: 13px;
+    }
+    .chip.active { background: #dff8f2; border-color: var(--accent); color: #0d625a; }
+    label { font-size: 13px; color: #325654; display: block; margin: 6px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid #cde7e4; border-radius: 10px; background: #fff; }
+    .summary { position: sticky; top: 80px; }
+    .sum-line { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e4f0ee; }
+    .sum-total { font-weight: 800; font-size: 22px; margin-top: 6px; }
+
+    .route { display: none; }
+    .route.active { display: block; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .tab { padding: 8px 12px; border-radius: 999px; background: #e9f7f4; border: 1px solid #cde8e3; cursor: pointer; }
+    .tab.active { background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid #e3efed; text-align: left; padding: 8px 6px; vertical-align: top; }
+
+    .stars i { cursor: pointer; color: #d5d5d5; }
+    .stars i.active { color: #ffc83d; }
+
+    .fab-mobile { display: none; position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 25; }
+
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: none; align-items: center; justify-content: center; z-index: 40; }
+    .modal.open { display: flex; }
+    .modal-card { background: #fff; width: min(680px, 96vw); max-height: 90vh; overflow: auto; border-radius: 16px; padding: 16px; }
+
+    @media (max-width: 960px) {
+      .landing-grid, .calc-wrap { grid-template-columns: 1fr; }
+      .my-orders, .summary { position: static; }
+      .fab-mobile { display: block; }
+      .desktop-only { display: none !important; }
+      .mot-row { display: flex; overflow-x: auto; padding-bottom: 4px; }
+      .mot-row .card { min-width: 260px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="logo" id="logoBtn">Uborka2XL</div>
+      <div class="actions">
+        <button class="btn ghost" id="goHome">Главная</button>
+        <button class="btn" id="beCleanerBtn">Стать клинером</button>
+        <button class="btn ghost" id="adminLoginBtn">Вход админа</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="container" style="padding:16px 0 80px;"></main>
+
+  <button class="btn primary fab-mobile" id="mobileTotalBtn">Итог: 0 ₽</button>
+
+  <div class="modal" id="trustModal"><div class="modal-card" id="trustModalBody"></div></div>
+  <div class="modal" id="genericModal"><div class="modal-card" id="genericModalBody"></div></div>
+
+<script>
+const LS_KEY = 'uborka2xl_db_v1';
+const SESSION_KEY = 'uborka2xl_current_user';
+const ADMIN_PHONE = '+79990000000';
+
+const cleaningHints = {
+  express: 'Экспресс уборка: быстрая освежающая уборка и вынос мусора.',
+  support: 'Поддерживающая: регулярная уборка жилой зоны и санузла.',
+  complex: 'Комплексная / После выезда: детальная уборка с обновлением белья.',
+  general: 'Генеральная: глубокая очистка всех зон, внимание деталям.'
+};
+
+const checklistsByType = {
+  express: ['Пыль с поверхностей', 'Санузел обработан', 'Полы протёрты', 'Мусор вынесен'],
+  support: ['Пыль и зеркала', 'Санузел', 'Полы', 'Проветривание'],
+  complex: ['Смена белья', 'Кухня/зона питания', 'Санузел глубокий', 'Полы и поверхности'],
+  general: ['Труднодоступные зоны', 'Техника и мебель', 'Санузлы', 'Финишный контроль']
+};
+
+const extraServices = [
+  {id:'windows', name:'Мытьё окон', price:600},
+  {id:'linen', name:'Смена и стирка белья', price:450},
+  {id:'fridge', name:'Чистка холодильника', price:350},
+  {id:'balcony', name:'Уборка балкона', price:300}
+];
+
+function initDB(){
+  const exists = localStorage.getItem(LS_KEY);
+  if (exists) return;
+  const now = Date.now();
+  const db = {
+    users: [
+      {id:'u_admin', role:'admin', name:'Системный администратор', phone:ADMIN_PHONE, city:'Сочи'},
+      {id:'u_customer1', role:'customer', name:'Иван Гость', phone:'+79991234567', city:'Сочи', ratingGiven:{}},
+      {id:'u_cleaner1', role:'cleaner', name:'Мария Чистова', phone:'+79997654321', city:'Сочи', status:'approved', rating:4.8, types:['express','support','complex'], passport:'1234 567890', photo:'', referralCode:'MARIA10', referredBy:null, referralEarnings:[]}
+    ],
+    addresses:[{id:'a1', userId:'u_customer1', title:'Апартаменты у моря', city:'Сочи', street:'Навагинская', house:'12', area:42, baths:1, rooms:2, beds:3, kitchen:true, category:'standard', entrance:'2', floor:'4', apartment:'67'}],
+    orders:[
+      {id:'o1', customerId:'u_customer1', cleanerId:'u_cleaner1', status:'completed', createdAt:now-86400000*7, type:'support', objectType:'apartment', total:3400, payout:2380, paidConfirmed:true, city:'Сочи', address:'Навагинская, 12', checklist:['ok'], customerRating:5, adminRating:5},
+      {id:'o2', customerId:'u_customer1', cleanerId:null, status:'created', createdAt:now-86400000, type:'express', objectType:'guestroom', total:1800, payout:1260, paidConfirmed:false, city:'Сочи', address:'Роз, 3', checklist:[]},
+      {id:'o3', customerId:'u_customer1', cleanerId:'u_cleaner1', status:'accepted', createdAt:now-3600000*10, type:'complex', objectType:'hotelroom', total:5200, payout:3640, paidConfirmed:false, city:'Сочи', address:'Воровского, 7', checklist:[]}
+    ],
+    settings:{paymentLink:'https://pay.example.com/uborka2xl', paymentQr:'QR-DEM0-C0DE'}
+  };
+  localStorage.setItem(LS_KEY, JSON.stringify(db));
+}
+const dbGet=()=>JSON.parse(localStorage.getItem(LS_KEY));
+const dbSet=(db)=>localStorage.setItem(LS_KEY, JSON.stringify(db));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const rub=(n)=>new Intl.NumberFormat('ru-RU').format(Math.round(n))+' ₽';
+const toDate=(ms)=>new Date(ms).toLocaleString('ru-RU');
+function isHighSeason(date){ const m = new Date(date).getMonth()+1; return m>=6 && m<=9; }
+function normalizePhone(v){ const d=(v||'').replace(/\D/g,''); if(d.length===11 && d[0]==='8') return '+7'+d.slice(1); if(d.length===11 && d[0]==='7') return '+'+d; if(d.length===10) return '+7'+d; return null; }
+function maskPhoneInput(el){
+  el.addEventListener('input', ()=>{
+    let x=el.value.replace(/\D/g,''); if(x.startsWith('8')) x='7'+x.slice(1); if(!x.startsWith('7')) x='7'+x;
+    x=x.slice(0,11); let r='+7'; if(x.length>1) r+=' ('+x.slice(1,4); if(x.length>=4) r+=') '+x.slice(4,7); if(x.length>=7) r+='-'+x.slice(7,9); if(x.length>=9) r+='-'+x.slice(9,11);
+    el.value=r;
+  });
+}
+function setCurrentUser(u){ localStorage.setItem(SESSION_KEY, JSON.stringify({id:u.id, role:u.role})); }
+function getCurrentUser(){ const s=localStorage.getItem(SESSION_KEY); if(!s) return null; const x=JSON.parse(s); return dbGet().users.find(u=>u.id===x.id)||null; }
+
+const calcState = {
+  objectType:'guestroom', cleaningType:'express', area:25, baths:1, rooms:1, beds:2, kitchen:false, category:'standard', urgency:'normal',
+  extra:{}, city:'', street:'', house:'', entrance:'', floor:'', apartment:'', phone:'', when:''
+};
+
+function computeCalc(st){
+  const baseMap={express:900,support:1300,complex:2200,general:3200};
+  const catMul={econom:1,standard:1.15,premium:1.35};
+  let base=baseMap[st.cleaningType]||1000;
+  base += st.area*28 + st.rooms*120 + st.beds*60;
+  if(st.kitchen) base += 250;
+  const extraBathRate={express:80,support:80,complex:150,general:250}[st.cleaningType]||80;
+  const bathAdd=Math.max(0, (st.baths||1)-1)*extraBathRate;
+  let k=catMul[st.category]||1;
+  if(st.urgency==='rush') k*=1.5;
+  if(isHighSeason(st.when||Date.now())) k*=1.25;
+  const extrasSum=extraServices.reduce((s,e)=>s+(st.extra[e.id]?e.price:0),0);
+  const subtotal=(base+bathAdd+extrasSum)*k;
+  let timeH = 1 + st.area/20 + st.baths*0.4 + (st.category==='premium'?0.5:st.category==='standard'?0.25:0);
+  return {base,bathAdd,extrasSum,k,total:Math.round(subtotal),time:Math.round(timeH*10)/10};
+}
+
+function mount(){
+  const hash=location.hash||'#/';
+  document.getElementById('goHome').onclick=()=>location.hash='#/';
+  document.getElementById('beCleanerBtn').onclick=()=>showCleanerLogin();
+  document.getElementById('adminLoginBtn').onclick=()=>showAdminLogin();
+  document.getElementById('logoBtn').onclick=()=>openTrustModal();
+  if(hash==='#/') renderLanding();
+  else if(hash.startsWith('#/customer')) renderCustomer();
+  else if(hash.startsWith('#/cleaner')) renderCleaner();
+  else if(hash.startsWith('#/admin')) renderAdmin();
+}
+
+function stepScroll(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'}); }
+
+function renderLanding(){
+  const calc = computeCalc(calcState);
+  const app=document.getElementById('app');
+  app.innerHTML=`
+  <section class="route active">
+    <div class="landing-grid">
+      <div>
+        <h1 style="margin:0 0 8px;">Заказ уборки на побережье России</h1>
+        <div class="muted" style="margin-bottom:8px;">Гостевые дома, гостиницы и квартиры — подтверждаем быстро.</div>
+        <div class="mot-row" id="motRow"></div>
+      </div>
+      <aside class="card my-orders">
+        <h3 style="margin-top:0;">Мои заказы</h3>
+        <label>Телефон</label>
+        <input id="quickPhone" placeholder="+7 (___) ___-__-__" />
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn primary" id="openMyOrders">Открыть ЛК</button>
+          <button class="btn" id="clearQuick">Очистить</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="calc-wrap">
+      <section class="card">
+        <h2 style="margin-top:0;">Калькулятор уборки</h2>
+
+        <div class="step active" id="s1"><h3>Шаг 1. Основные параметры</h3><div class="step-body">
+          <label>Тип объекта</label>
+          <div class="choice-row" id="objChoices"></div>
+          <label>Тип уборки <button class="btn ghost" style="padding:2px 8px;" id="hintBtn">Подсказка</button></label>
+          <div class="choice-row" id="cleanChoices"></div>
+          <div class="grid-3">
+            <div><label>Площадь, м²</label><input type="number" min="10" id="area"></div>
+            <div><label>Санузлы</label><input type="number" min="1" id="baths"></div>
+            <div><label>Комнаты</label><input type="number" min="1" id="rooms"></div>
+          </div>
+          <div class="grid-3">
+            <div><label>Спальные места</label><input type="number" min="1" id="beds"></div>
+            <div><label>Кухня</label><select id="kitchen"><option value="false">Нет</option><option value="true">Да</option></select></div>
+            <div><label>Категория номера</label><div class="choice-row" id="catChoices"></div></div>
+          </div>
+          <button class="btn primary" id="toS2">Далее</button>
+        </div></div>
+
+        <div class="step" id="s2"><h3>Шаг 2. Доп. параметры</h3><div class="step-body">
+          <div class="grid-2">
+            <div><label>Срочность</label><select id="urgency"><option value="normal">Стандарт</option><option value="rush">Менее 1 часа</option></select></div>
+            <div><label>Дата/время</label><input id="when" type="datetime-local"></div>
+          </div>
+          <button class="btn" id="backS1">Назад</button>
+          <button class="btn primary" id="toS3">Далее</button>
+        </div></div>
+
+        <div class="step" id="s3"><h3>Шаг 3. Адрес и время</h3><div class="step-body">
+          <div class="grid-2">
+            <div><label>Телефон</label><input id="orderPhone" placeholder="+7 (___) ___-__-__"></div>
+            <div><label>Город</label><input id="city"></div>
+            <div><label>Улица</label><input id="street"></div>
+            <div><label>Дом</label><input id="house"></div>
+          </div>
+          <div class="grid-3" id="aptFields" style="display:none; margin-top:8px;">
+            <div><label>Подъезд</label><input id="entrance"></div>
+            <div><label>Этаж</label><input id="floor"></div>
+            <div><label>Квартира</label><input id="apartment"></div>
+          </div>
+          <button class="btn" id="backS2">Назад</button>
+          <button class="btn primary" id="toS4">Далее</button>
+        </div></div>
+
+        <div class="step" id="s4"><h3>Шаг 4. Дополнительные услуги</h3><div class="step-body" id="extrasWrap"></div></div>
+      </section>
+
+      <aside class="card summary desktop-only">
+        <h3 style="margin-top:0;">Итоговый расчёт</h3>
+        <div id="summaryBlock"></div>
+        <button class="btn primary" id="submitOrder" style="width:100%; margin-top:10px;">Оформить уборку</button>
+      </aside>
+    </div>
+  </section>`;
+
+  const cards=[
+    ['Свободное окно сегодня','Сегодня есть свободные клинеры в вашем районе. Можем подтвердить заказ на сегодня.'],
+    ['Нам доверяют','Сейчас убираем номера рядом с вами. Сервис уже работает в вашем районе.'],
+    ['Оплата после подтверждения','Вы оплачиваете только после подтверждения заказа. Никаких оплат заранее без подтверждения!']
+  ];
+  const row=document.getElementById('motRow');
+  setTimeout(()=>{
+    cards.forEach(([h,p])=>{ const d=document.createElement('div'); d.className='card mot'; d.innerHTML=`<h4>${h}</h4><p>${p}</p>`; row.appendChild(d); });
+  },500);
+
+  const objc=[['guestroom','Гостевой номер'],['hotelroom','Гостиничный номер'],['apartment','Квартира']];
+  const clc=[['express','Экспресс уборка'],['support','Поддерживающая'],['complex','Комплексная & После выезда'],['general','Генеральная']];
+  const catc=[['econom','Эконом'],['standard','Стандарт'],['premium','Люкс/Премиум']];
+  renderChoice('objChoices',objc,'objectType'); renderChoice('cleanChoices',clc,'cleaningType'); renderChoice('catChoices',catc,'category');
+
+  bindInput('area','area',Number); bindInput('baths','baths',Number); bindInput('rooms','rooms',Number); bindInput('beds','beds',Number);
+  bindInput('kitchen','kitchen',v=>v==='true'); bindInput('urgency','urgency',v=>v); bindInput('when','when',v=>v);
+  ['city','street','house','entrance','floor','apartment'].forEach(k=>bindInput(k,k,v=>v));
+
+  const q=document.getElementById('quickPhone'); maskPhoneInput(q);
+  const op=document.getElementById('orderPhone'); maskPhoneInput(op);
+  op.addEventListener('input',()=>calcState.phone=op.value);
+  document.getElementById('clearQuick').onclick=()=>q.value='';
+  document.getElementById('openMyOrders').onclick=()=>openCustomerByPhone(q.value);
+  q.addEventListener('keydown',(e)=>{ if(e.key==='Enter') openCustomerByPhone(q.value); });
+
+  document.getElementById('hintBtn').onclick=()=>openModal(`<h3>${clc.find(x=>x[0]===calcState.cleaningType)[1]}</h3><p>${cleaningHints[calcState.cleaningType]}</p>`);
+  document.getElementById('toS2').onclick=()=>activateStep('s2');
+  document.getElementById('backS1').onclick=()=>activateStep('s1');
+  document.getElementById('toS3').onclick=()=>activateStep('s3');
+  document.getElementById('backS2').onclick=()=>activateStep('s2');
+  document.getElementById('toS4').onclick=()=>activateStep('s4');
+
+  const ew=document.getElementById('extrasWrap');
+  ew.innerHTML = extraServices.map(s=>`<label style="display:flex; justify-content:space-between; align-items:center; border:1px solid #dcefed; padding:8px; border-radius:10px; margin-bottom:6px;"><span>${s.name} (${rub(s.price)})</span><input type="checkbox" data-extra="${s.id}" style="width:auto"></label>`).join('')+
+    `<button class='btn primary' id='submitOrder2'>Оформить уборку</button>`;
+  ew.querySelectorAll('[data-extra]').forEach(ch=>ch.onchange=()=>{calcState.extra[ch.dataset.extra]=ch.checked; refreshSummary();});
+  document.getElementById('submitOrder').onclick=()=>submitOrder();
+  document.getElementById('submitOrder2').onclick=()=>submitOrder();
+
+  function toggleApt(){ document.getElementById('aptFields').style.display = calcState.objectType==='apartment' ? 'grid':'none'; }
+  toggleApt();
+  refreshAllInputs(); refreshSummary();
+  function activateStep(id){ ['s1','s2','s3','s4'].forEach(s=>document.getElementById(s).classList.remove('active')); document.getElementById(id).classList.add('active'); stepScroll(id); }
+  function refreshSummary(){
+    toggleApt();
+    const c=computeCalc(calcState);
+    document.getElementById('summaryBlock').innerHTML=`
+      <div class='sum-line'><span>База</span><b>${rub(c.base)}</b></div>
+      <div class='sum-line'><span>Санузлы</span><b>${rub(c.bathAdd)}</b></div>
+      <div class='sum-line'><span>Доп. услуги</span><b>${rub(c.extrasSum)}</b></div>
+      <div class='sum-line'><span>Коэффициент</span><b>x${c.k.toFixed(2)}</b></div>
+      <div class='sum-total'>${rub(c.total)}</div>
+      <div class='muted'>Оценка времени: ${c.time} ч</div>`;
+    document.getElementById('mobileTotalBtn').textContent=`Оформить: ${rub(c.total)}`;
+    document.getElementById('mobileTotalBtn').onclick=()=>submitOrder();
+  }
+  window.refreshSummary=refreshSummary;
+}
+
+function renderChoice(id, items, key){
+  const el=document.getElementById(id); el.innerHTML='';
+  items.forEach(([v,t])=>{ const b=document.createElement('button'); b.className='chip'+(calcState[key]===v?' active':''); b.textContent=t; b.onclick=()=>{calcState[key]=v; renderChoice(id,items,key); if(window.refreshSummary) refreshSummary();}; el.appendChild(b); });
+}
+function bindInput(id,key,parser){ const el=document.getElementById(id); if(!el) return; el.oninput=()=>{calcState[key]=parser(el.value); if(window.refreshSummary) refreshSummary();}; }
+function refreshAllInputs(){ Object.entries(calcState).forEach(([k,v])=>{ const el=document.getElementById(k); if(el && el.type!=='checkbox') el.value=v||''; }); }
+
+function submitOrder(){
+  const p=normalizePhone(calcState.phone || document.getElementById('orderPhone')?.value);
+  if(!p){ alert('Введите телефон'); return; }
+  if(!calcState.city || !calcState.street || !calcState.house){ alert('Заполните адрес'); return; }
+  const db=dbGet();
+  let customer=db.users.find(u=>u.role==='customer'&&u.phone===p);
+  if(!customer){ customer={id:'u_'+uid(), role:'customer', name:'Клиент', phone:p, city:calcState.city, ratingGiven:{}}; db.users.push(customer); }
+  const calc=computeCalc(calcState);
+  const order={
+    id:'o_'+uid(), customerId:customer.id, cleanerId:null, status:'created', createdAt:Date.now(), type:calcState.cleaningType,
+    objectType:calcState.objectType, total:calc.total, payout:Math.round(calc.total*0.7), paidConfirmed:false,
+    city:calcState.city, address:`${calcState.street}, ${calcState.house}`, raw:JSON.parse(JSON.stringify(calcState)), checklist:[]
+  };
+  db.orders.unshift(order);
+  dbSet(db); setCurrentUser(customer);
+  Object.assign(calcState,{objectType:'guestroom',cleaningType:'express',area:25,baths:1,rooms:1,beds:2,kitchen:false,category:'standard',urgency:'normal',extra:{},city:'',street:'',house:'',entrance:'',floor:'',apartment:'',phone:'',when:''});
+  alert('Заказ создан.');
+  location.hash='#/customer';
+}
+
+function openCustomerByPhone(raw){
+  const p=normalizePhone(raw); if(!p){ alert('Введите корректный номер'); return; }
+  const db=dbGet(); let u=db.users.find(x=>x.role==='customer'&&x.phone===p);
+  if(!u){ u={id:'u_'+uid(), role:'customer', name:'Новый клиент', phone:p, city:'', ratingGiven:{}}; db.users.push(u); dbSet(db); }
+  setCurrentUser(u); location.hash='#/customer';
+}
+function showCleanerLogin(){
+  openModal(`<h3>Вход клинера</h3><input id='clPhone' placeholder='+7 (___) ___-__-__'><input id='clName' placeholder='ФИО (если регистрация)' style='margin-top:8px;'><input id='clCity' placeholder='Город' style='margin-top:8px;'><input id='refCode' placeholder='Реферальный код (опционально)' style='margin-top:8px;'><div style='margin-top:10px;display:flex;gap:8px;'><button class='btn primary' id='clGo'>Войти / Зарегистрироваться</button><button class='btn' id='clClose'>Отмена</button></div>`);
+  const p=document.getElementById('clPhone'); maskPhoneInput(p);
+  document.getElementById('clClose').onclick=closeModal;
+  document.getElementById('clGo').onclick=()=>{
+    const phone=normalizePhone(p.value); if(!phone) return alert('Неверный телефон');
+    const db=dbGet(); let cl=db.users.find(u=>u.role==='cleaner'&&u.phone===phone);
+    if(!cl){
+      const ref = document.getElementById('refCode').value.trim();
+      const holder=db.users.find(u=>u.role==='cleaner'&&u.referralCode===ref);
+      cl={id:'u_'+uid(), role:'cleaner', name:document.getElementById('clName').value||'Новый клинер', phone, city:document.getElementById('clCity').value||'', status:'pending', rating:0, types:['express'], passport:'', photo:'', referralCode:(Math.random().toString(36).slice(2,8)).toUpperCase(), referredBy:holder?.id||null, referralEarnings:[]};
+      db.users.push(cl);
+    }
+    dbSet(db); setCurrentUser(cl); closeModal(); location.hash='#/cleaner';
+  }
+}
+function showAdminLogin(){
+  openModal(`<h3>Вход администратора</h3><input id='adPhone' placeholder='+7 (___) ___-__-__'><button class='btn primary' id='adGo' style='margin-top:10px;'>Войти</button>`);
+  const p=document.getElementById('adPhone'); maskPhoneInput(p);
+  document.getElementById('adGo').onclick=()=>{ const n=normalizePhone(p.value); if(n===ADMIN_PHONE){ const a=dbGet().users.find(u=>u.role==='admin'); setCurrentUser(a); closeModal(); location.hash='#/admin'; } else alert('Неверный номер админа'); }
+}
+
+function renderCustomer(){
+  const user=getCurrentUser(); if(!user||user.role!=='customer'){ location.hash='#/'; return; }
+  const db=dbGet();
+  const orders=db.orders.filter(o=>o.customerId===user.id);
+  const activeNotice=orders.find(o=>o.status!=='completed' && !o.paidConfirmed);
+  const app=document.getElementById('app');
+  app.innerHTML=`<section class='route active'>
+    <h2>Личный кабинет клиента</h2>
+    ${activeNotice?`<div class='card' style='border-left:4px solid var(--warning);'>Есть заказ #${activeNotice.id} — ожидает подтверждения оплаты.</div>`:''}
+    <div class='tabs' id='ctabs'></div>
+    <div id='cbody'></div>
+  </section>`;
+  const tabs=[['calc','Калькулятор уборки'],['addresses','Мои номера / адреса'],['orders','Мои заказы'],['reports','Отчёты'],['checks','Чек-листы к оплате']];
+  let tab='orders';
+  function drawTabs(){ const t=document.getElementById('ctabs'); t.innerHTML=''; tabs.forEach(([id,name])=>{ const b=document.createElement('button'); b.className='tab'+(tab===id?' active':''); b.textContent=name; b.onclick=()=>{tab=id; drawTabs(); draw();}; t.appendChild(b); }); }
+  function draw(){
+    const b=document.getElementById('cbody');
+    if(tab==='calc'){ b.innerHTML=`<div class='card'>Быстрый переход к калькулятору: <button class='btn primary' onclick='location.hash="#/"'>Открыть</button></div>`; }
+    if(tab==='addresses'){
+      const rows=db.addresses.filter(a=>a.userId===user.id).map(a=>`<tr><td>${a.title}</td><td>${a.city}</td><td>${a.street} ${a.house}</td><td>${a.area}м²</td><td><button class='btn' onclick='editAddress("${a.id}")'>Редактировать</button> <button class='btn danger' onclick='delAddress("${a.id}")'>Удалить</button></td></tr>`).join('');
+      b.innerHTML=`<div class='card'><button class='btn primary' onclick='addAddress()'>Добавить</button><table><tr><th>Название</th><th>Город</th><th>Адрес</th><th>Площадь</th><th></th></tr>${rows||'<tr><td colspan=5>Пусто</td></tr>'}</table></div>`;
+    }
+    if(tab==='orders'){
+      b.innerHTML=`<div class='card'><table><tr><th>ID</th><th>Статус</th><th>Сумма</th><th>Оплата</th><th>Рейтинг</th></tr>${orders.map(o=>{
+        const paidBtn = o.paidConfirmed?`<span class='btn'>Оплачено</span>`:`<button class='btn primary' onclick='payOrder("${o.id}")'>Оплатить</button>`;
+        const rating = (o.status==='completed' && !o.customerRating)?`<button class='btn' onclick='rateOrder("${o.id}")'>Оценить</button>`:(o.customerRating?('★'.repeat(o.customerRating)):'—');
+        return `<tr><td>${o.id}</td><td>${o.status}</td><td>${rub(o.total)}</td><td>${paidBtn}</td><td>${rating}</td></tr>`;
+      }).join('')}</table></div>`;
+    }
+    if(tab==='reports'){ b.innerHTML=`<div class='card'>Всего заказов: ${orders.length}. Завершено: ${orders.filter(o=>o.status==='completed').length}.</div>`; }
+    if(tab==='checks'){ b.innerHTML=`<div class='card'>${orders.filter(o=>o.checklist?.length).map(o=>`<div>Заказ ${o.id}: ${o.checklist.join(', ')}</div>`).join('')||'Чек-листов пока нет.'}</div>`; }
+  }
+  drawTabs(); draw();
+}
+
+function renderCleaner(){
+  const user=getCurrentUser(); if(!user||user.role!=='cleaner'){ location.hash='#/'; return; }
+  const db=dbGet();
+  const app=document.getElementById('app');
+  app.innerHTML=`<section class='route active'><h2>Кабинет клинера ${user.status==='pending'?'(ожидает подтверждения)': ''}</h2><div class='tabs' id='ltabs'></div><div id='lbody'></div></section>`;
+  const tabs=[['available','Доступные заказы'],['my','Мои заказы'],['history','История'],['finance','Финансы'],['profile','Профиль'],['rating','Мой рейтинг'],['ref','Рефералка']];
+  let tab='available';
+  function drawTabs(){ const t=document.getElementById('ltabs'); t.innerHTML=''; tabs.forEach(([id,name])=>{ const b=document.createElement('button'); b.className='tab'+(tab===id?' active':''); b.textContent=name; b.onclick=()=>{tab=id; drawTabs(); draw();}; t.appendChild(b); }); }
+  function draw(){
+    const b=document.getElementById('lbody');
+    const my=db.orders.filter(o=>o.cleanerId===user.id && !['completed','cancelled'].includes(o.status));
+    const hist=db.orders.filter(o=>o.cleanerId===user.id && ['completed','cancelled'].includes(o.status));
+    if(tab==='available'){
+      const free=db.orders.filter(o=>!o.cleanerId && o.status==='created');
+      b.innerHTML=`<div class='card'>${free.map(o=>`<div style='border-bottom:1px solid #e4f0ee;padding:8px 0;'><b>${o.id}</b> ${o.city}, ${rub(o.total)} <button class='btn primary' onclick='acceptOrder("${o.id}")'>Принять</button></div>`).join('')||'Нет заказов'}</div>`;
+    }
+    if(tab==='my'){
+      b.innerHTML=`<div class='card'>${my.map(o=>`<div style='border-bottom:1px solid #e4f0ee;padding:8px 0;'><b>${o.id}</b> [${o.status}] ${rub(o.total)}
+      <button class='btn' onclick='startOrder("${o.id}")'>Начать уборку</button>
+      <button class='btn primary' onclick='finishOrder("${o.id}")'>Завершить уборку</button>
+      <button class='btn danger' onclick='returnOrder("${o.id}")'>Вернуть заказ</button></div>`).join('')||'Нет активных заказов'}</div>`;
+    }
+    if(tab==='history') b.innerHTML=`<div class='card'>${hist.map(o=>`<div>${o.id}: ${o.status}, ${rub(o.total)}</div>`).join('')||'Пусто'}</div>`;
+    if(tab==='finance'){
+      const done=db.orders.filter(o=>o.cleanerId===user.id&&o.status==='completed'&&o.paidConfirmed);
+      const acc=done.reduce((s,o)=>s+o.payout,0);
+      const paid=Math.round(acc*0.4), wait=acc-paid;
+      const byMonth={}; done.forEach(o=>{ const m=new Date(o.createdAt).toLocaleString('ru-RU',{month:'long', year:'numeric'}); byMonth[m]=(byMonth[m]||0)+o.payout; });
+      b.innerHTML=`<div class='card'><div>Начислено: <b>${rub(acc)}</b></div><div>Ожидает выплаты: <b>${rub(wait)}</b></div><div>Выплачено: <b>${rub(paid)}</b></div><div>Остаток: <b>${rub(wait)}</b></div><hr>${Object.entries(byMonth).map(([m,s])=>`<div>${m}: ${rub(s)}</div>`).join('')||'Нет начислений'}</div>`;
+    }
+    if(tab==='profile') b.innerHTML=`<div class='card'>Телефон: ${user.phone}<br>Город: ${user.city||'—'}<br>Рефкод: <b>${user.referralCode||'—'}</b></div>`;
+    if(tab==='rating') b.innerHTML=`<div class='card'>Текущий рейтинг: <b>${user.rating||0}</b></div>`;
+    if(tab==='ref'){
+      const me=db.users.find(u=>u.id===user.id);
+      const refs=db.users.filter(u=>u.referredBy===user.id);
+      const sum=(me.referralEarnings||[]).reduce((s,r)=>s+r.amount,0);
+      b.innerHTML=`<div class='card'><h3 style='margin-top:0;'>Пассивный доход по рефералке</h3>Ваш код: <b>${me.referralCode}</b><br>Приглашено клинеров: ${refs.length}<br>Начислено: ${rub(sum)}<hr>${(me.referralEarnings||[]).map(r=>`<div>${toDate(r.at)} — ${rub(r.amount)} (${r.orderId})</div>`).join('')||'Начислений нет'}</div>`;
+    }
+  }
+  drawTabs(); draw();
+}
+
+function renderAdmin(){
+  const user=getCurrentUser(); if(!user||user.role!=='admin'){ location.hash='#/'; return; }
+  const db=dbGet();
+  const app=document.getElementById('app');
+  app.innerHTML=`<section class='route active'><h2>Админ-панель</h2><div class='tabs' id='atabs'></div><div id='abody'></div></section>`;
+  const tabs=[['req','Заявки клинеров'],['customers','Все заказчики'],['cleaners','Все клинеры'],['orders','Все заказы'],['archive','Архив'],['payouts','Выплаты клинерам'],['stats','Тарифы / статистика']];
+  let tab='orders';
+  function drawTabs(){ const t=document.getElementById('atabs'); t.innerHTML=''; tabs.forEach(([id,name])=>{ const b=document.createElement('button'); b.className='tab'+(tab===id?' active':''); b.textContent=name; b.onclick=()=>{tab=id; drawTabs(); draw();}; t.appendChild(b); }); }
+  function draw(){
+    const b=document.getElementById('abody');
+    if(tab==='req'){
+      const pending=db.users.filter(u=>u.role==='cleaner'&&u.status==='pending');
+      b.innerHTML=`<div class='card'>${pending.map(c=>`<div>${c.name} ${c.phone} <button class='btn primary' onclick='approveCleaner("${c.id}")'>Подтвердить</button></div>`).join('')||'Нет заявок'}</div>`;
+    }
+    if(tab==='customers') b.innerHTML=`<div class='card'>${db.users.filter(u=>u.role==='customer').map(c=>`<div>${c.name} — ${c.phone}</div>`).join('')}</div>`;
+    if(tab==='cleaners') b.innerHTML=`<div class='card'><table><tr><th>Фото</th><th>ФИО</th><th>Телефон</th><th>Город</th><th>Паспорт</th><th>Статус</th><th>Рейтинг</th><th>Типы</th><th></th></tr>${db.users.filter(u=>u.role==='cleaner').map(c=>`<tr><td>${c.photo?`<img src='${c.photo}' width='44'>`:'—'}</td><td>${c.name}</td><td>${c.phone}</td><td>${c.city||''}</td><td>${c.passport||''}</td><td>${c.status}</td><td>${c.rating||0}</td><td>${(c.types||[]).join(',')}</td><td><button class='btn' onclick='editCleaner("${c.id}")'>Редактировать</button> <button class='btn danger' onclick='toggleBlockCleaner("${c.id}")'>Блок/Разблок</button></td></tr>`).join('')}</table></div>`;
+    if(tab==='orders'){
+      const grouped={}; db.orders.forEach(o=>{ const k=`${new Date(o.createdAt).toLocaleDateString('ru-RU')} • ${o.city}`; (grouped[k]??=[]).push(o); });
+      b.innerHTML=`<div class='card'><label>Фильтр</label><select id='afilter'><option value='all'>Все</option><option>created</option><option>accepted</option><option>in_progress</option><option>completed</option></select><div id='ordersWrap'></div></div>`;
+      const render=()=>{ const f=document.getElementById('afilter').value; document.getElementById('ordersWrap').innerHTML=Object.entries(grouped).map(([k,arr])=>`<h4>${k}</h4><table><tr><th>ID</th><th>Статус</th><th>Состав</th><th>Контакты</th><th></th></tr>${arr.filter(o=>f==='all'||o.status===f).map(o=>{ const c=db.users.find(u=>u.id===o.customerId); return `<tr><td>${o.id}</td><td><select onchange='setOrderStatus("${o.id}",this.value)'><option ${o.status==='created'?'selected':''}>created</option><option ${o.status==='accepted'?'selected':''}>accepted</option><option ${o.status==='in_progress'?'selected':''}>in_progress</option><option ${o.status==='completed'?'selected':''}>completed</option><option ${o.status==='cancelled'?'selected':''}>cancelled</option></select>${o.paidConfirmed?' ✅':''}</td><td>${o.type}, ${o.objectType}<br>Доп: ${Object.entries(o.raw?.extra||{}).filter(x=>x[1]).map(x=>x[0]).join(', ')||'нет'}</td><td>${c?.phone||''}</td><td><button class='btn' onclick='confirmPay("${o.id}")'>Подтвердить оплату</button> <button class='btn danger' onclick='delOrder("${o.id}")'>Удалить</button></td></tr>`; }).join('')}</table>`).join(''); };
+      document.getElementById('afilter').onchange=render; render();
+    }
+    if(tab==='archive') b.innerHTML=`<div class='card'>${db.orders.filter(o=>o.status==='completed'&&o.paidConfirmed).map(o=>`<div>${o.id} | Клиент: ${'★'.repeat(o.customerRating||0)||'—'} | Админ: ${'★'.repeat(o.adminRating||0)||'—'}</div>`).join('')||'Архив пуст'}</div>`;
+    if(tab==='payouts'){
+      const cleaners=db.users.filter(u=>u.role==='cleaner');
+      b.innerHTML=`<div class='card'>${cleaners.map(c=>{ const done=db.orders.filter(o=>o.cleanerId===c.id&&o.status==='completed'&&o.paidConfirmed); const acc=done.reduce((s,o)=>s+o.payout,0); const paid=Math.round(acc*0.4); return `<div style='border-bottom:1px solid #e2efed;padding:8px 0;'><b>${c.name}</b>: начислено ${rub(acc)}, остаток ${rub(acc-paid)} <button class='btn'>Подтвердить выплату</button></div>`; }).join('')}</div>`;
+    }
+    if(tab==='stats') b.innerHTML=`<div class='card'>Ссылка оплаты: <input id='payLink' value='${db.settings.paymentLink}'><label>QR</label><input id='payQr' value='${db.settings.paymentQr}'><button class='btn primary' id='savePay'>Сохранить</button></div>`;
+    const save=document.getElementById('savePay'); if(save) save.onclick=()=>{ const db=dbGet(); db.settings.paymentLink=document.getElementById('payLink').value; db.settings.paymentQr=document.getElementById('payQr').value; dbSet(db); alert('Сохранено'); };
+  }
+  drawTabs(); draw();
+}
+
+function payOrder(id){ alert('Оплата по ссылке/QR отправлена администратору на подтверждение.'); }
+function rateOrder(id){
+  openModal(`<h3>Оценка клинера</h3><div class='stars' id='rateStars'>${[1,2,3,4,5].map(i=>`<i class='fa fa-star' data-v='${i}'></i>`).join('')}</div><textarea id='rateComment' placeholder='Комментарий (обязательно при оценке ниже 3)' style='margin-top:8px;'></textarea><button class='btn primary' id='saveRate' style='margin-top:8px;'>Сохранить</button>`);
+  let val=0; document.querySelectorAll('#rateStars i').forEach(i=>i.onclick=()=>{ val=Number(i.dataset.v); document.querySelectorAll('#rateStars i').forEach(x=>x.classList.toggle('active', Number(x.dataset.v)<=val)); });
+  document.getElementById('saveRate').onclick=()=>{ const com=document.getElementById('rateComment').value.trim(); if(val<3 && !com) return alert('Нужен комментарий'); const db=dbGet(); const o=db.orders.find(x=>x.id===id); o.customerRating=val; o.customerComment=com; const cleaner=db.users.find(u=>u.id===o.cleanerId); if(cleaner){ const all=db.orders.filter(x=>x.cleanerId===cleaner.id&&x.customerRating).map(x=>x.customerRating); cleaner.rating=Math.round((all.reduce((s,v)=>s+v,0)/all.length)*10)/10; } dbSet(db); closeModal(); mount(); };
+}
+function addAddress(){
+  const me=getCurrentUser(); openModal(`<h3>Новый объект</h3><input id='at' placeholder='Наименование'><div class='grid-2'><input id='ac' placeholder='Город'><input id='as' placeholder='Улица'><input id='ah' placeholder='Дом'><input id='aa' placeholder='Площадь'></div><button class='btn primary' id='asave' style='margin-top:8px;'>Сохранить</button>`);
+  document.getElementById('asave').onclick=()=>{ const db=dbGet(); db.addresses.push({id:'a_'+uid(),userId:me.id,title:val('at'),city:val('ac'),street:val('as'),house:val('ah'),area:Number(val('aa'))||0,baths:1,rooms:1,beds:1,kitchen:false,category:'standard'}); dbSet(db); closeModal(); mount(); };
+}
+const val=(id)=>document.getElementById(id)?.value||'';
+function editAddress(id){ const db=dbGet(); const a=db.addresses.find(x=>x.id===id); if(!a) return; openModal(`<h3>Редактировать</h3><input id='et' value='${a.title}'><button class='btn primary' id='es' style='margin-top:8px;'>Сохранить</button>`); document.getElementById('es').onclick=()=>{ a.title=val('et'); dbSet(db); closeModal(); mount(); }; }
+function delAddress(id){ const db=dbGet(); db.addresses=db.addresses.filter(a=>a.id!==id); dbSet(db); mount(); }
+
+function acceptOrder(id){ const me=getCurrentUser(); const db=dbGet(); const o=db.orders.find(x=>x.id===id); if(!o)return; o.cleanerId=me.id; o.status='accepted'; dbSet(db); mount(); }
+function startOrder(id){ const db=dbGet(); const o=db.orders.find(x=>x.id===id); if(!o)return; if(!o.paidConfirmed){ alert('Оплата пока не подтверждена администратором'); return; } o.status='in_progress'; dbSet(db); mount(); }
+function returnOrder(id){ const reason=prompt('Укажите причину возврата заказа'); if(!reason)return; const db=dbGet(); const o=db.orders.find(x=>x.id===id); o.cleanerId=null; o.status='created'; o.returnReason=reason; dbSet(db); mount(); }
+function finishOrder(id){ const db=dbGet(); const o=db.orders.find(x=>x.id===id); if(!o)return; const list=checklistsByType[o.type]||['Проверка']; openModal(`<h3>Завершение уборки</h3><p>${cleaningHints[o.type]||''}</p>${list.map((it,i)=>`<label><input type='checkbox' data-ci='${i}' style='width:auto'> ${it}</label>`).join('<br>')}<button class='btn primary' id='fSave' style='margin-top:8px;'>Завершить</button>`);
+  document.getElementById('fSave').onclick=()=>{ const checked=[...document.querySelectorAll('[data-ci]')].filter(c=>c.checked).length; if(checked!==list.length){ alert('Отметьте все пункты чек-листа'); return; } o.status='completed'; o.checklist=list; o.completedAt=Date.now();
+    const cleaner=db.users.find(u=>u.id===o.cleanerId);
+    if(cleaner?.referredBy && o.paidConfirmed){
+      const inviter=db.users.find(u=>u.id===cleaner.referredBy);
+      const completedByCleaner=db.orders.filter(x=>x.cleanerId===cleaner.id&&x.status==='completed'&&x.paidConfirmed).length;
+      const pct=completedByCleaner<=10?0.05:0.02; const ref=Math.min(500, Math.round(o.total*pct));
+      if(inviter){ inviter.referralEarnings=inviter.referralEarnings||[]; inviter.referralEarnings.push({orderId:o.id, amount:ref, at:Date.now()}); }
+    }
+    dbSet(db); closeModal(); mount(); };
+}
+
+function approveCleaner(id){ const db=dbGet(); const c=db.users.find(u=>u.id===id); if(c){ c.status='approved'; dbSet(db); mount(); } }
+function editCleaner(id){ const db=dbGet(); const c=db.users.find(u=>u.id===id); openModal(`<h3>Карточка клинера</h3><input id='cn' value='${c.name||''}'><input id='cc' value='${c.city||''}' placeholder='Город' style='margin-top:6px;'><input id='cp' value='${c.passport||''}' placeholder='Паспорт' style='margin-top:6px;'><label>Фото (base64)</label><textarea id='cphoto'>${c.photo||''}</textarea><label>Типы уборки</label><div><label><input type='checkbox' id='t1' ${c.types.includes('express')?'checked':''} style='width:auto'> Экспресс</label> <label><input type='checkbox' id='t2' ${c.types.includes('support')?'checked':''} style='width:auto'> Поддерживающая</label> <label><input type='checkbox' id='t3' ${c.types.includes('complex')?'checked':''} style='width:auto'> Комплексная</label> <label><input type='checkbox' id='t4' ${c.types.includes('general')?'checked':''} style='width:auto'> Генеральная</label></div><button class='btn primary' id='csave' style='margin-top:8px;'>Сохранить</button>`);
+  document.getElementById('csave').onclick=()=>{ c.name=val('cn'); c.city=val('cc'); c.passport=val('cp'); c.photo=val('cphoto'); c.types=['express','support','complex','general'].filter((t,i)=>document.getElementById('t'+(i+1)).checked); dbSet(db); closeModal(); mount(); };
+}
+function toggleBlockCleaner(id){ const db=dbGet(); const c=db.users.find(u=>u.id===id); c.status=c.status==='blocked'?'approved':'blocked'; dbSet(db); mount(); }
+function setOrderStatus(id,s){ const db=dbGet(); const o=db.orders.find(x=>x.id===id); o.status=s; dbSet(db); }
+function delOrder(id){ const db=dbGet(); db.orders=db.orders.filter(o=>o.id!==id); dbSet(db); mount(); }
+function confirmPay(id){ const db=dbGet(); const o=db.orders.find(x=>x.id===id); o.paidConfirmed=true; dbSet(db); mount(); }
+
+function openTrustModal(){ openModal(`<h2>Почему нам доверяют</h2><div class='card'><h3>Свободное окно сегодня</h3><p>Сегодня есть свободные клинеры в вашем районе. Можем подтвердить заказ на сегодня.</p></div><div class='card'><h3>Нам доверяют</h3><p>Сейчас убираем номера рядом с вами. Сервис уже работает в вашем районе.</p></div><div class='card'><h3>Оплата после подтверждения</h3><p>Вы оплачиваете только после подтверждения заказа. Никаких оплат заранее без подтверждения!</p></div><button class='btn' onclick='closeModal()'>Закрыть</button>`); }
+function openModal(html){ const m=document.getElementById('genericModal'); document.getElementById('genericModalBody').innerHTML=html; m.classList.add('open'); m.onclick=(e)=>{ if(e.target===m) closeModal(); }; }
+function closeModal(){ document.getElementById('genericModal').classList.remove('open'); document.getElementById('trustModal').classList.remove('open'); }
+
+document.getElementById('trustModal').onclick=(e)=>{ if(e.target.id==='trustModal') closeModal(); };
+window.addEventListener('hashchange', mount);
+initDB(); mount();
+</script>
+</body>
+</html>
